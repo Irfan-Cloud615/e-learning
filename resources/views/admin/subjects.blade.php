@@ -95,7 +95,7 @@
                                 <td class="py-4 pl-4 select-none">
                                     <input type="checkbox" class="rounded border-borderLight pointer-events-none">
                                 </td>
-                                <td class="py-4 px-3 text-textDark font-bold">#{{ $subject->id_subject }}</td>
+                                <td class="py-4 px-3 text-textDark font-bold">{{$loop->iteration }}</td>
                                 <td class="py-4 px-3">
                                     <div class="flex items-center gap-3">
                                         <div
@@ -106,7 +106,8 @@
                                     </div>
                                 </td>
                                 <td class="py-4 px-3 text-textMuted">
-                                    {{ $subject->created_at ? $subject->created_at->format('d-m-Y') : '-' }}</td>
+                                    {{ $subject->created_at ? $subject->created_at->format('d-m-Y') : '-' }}
+                                </td>
 
                                 <td class="py-4 pr-4 text-right text-textMuted hover:text-textDark space-x-3 select-none">
                                     <button

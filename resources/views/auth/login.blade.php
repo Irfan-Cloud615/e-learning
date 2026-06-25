@@ -52,10 +52,7 @@
 
             <!-- Top Logo/Header -->
             <div class="flex items-center gap-3 select-none">
-                <div
-                    class="w-8 h-8 rounded-lg bg-accentPurple/10 border border-accentPurple/20 flex items-center justify-center text-accentPurple text-lg font-bold">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
+                <img src="https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=100&h=100&fit=crop&q=80" alt="Logo SMA Ma'arif 1 Metro" class="w-9 h-9 object-contain rounded-lg">
                 <span class="text-lg font-extrabold tracking-tight text-textDark">SMA Ma'arif 1 Metro</span>
             </div>
 
@@ -102,7 +99,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="password" class="block text-xs font-bold text-textGray">Kata Sandi</label>
-                            <a href="#" class="text-xs font-semibold text-accentPurple hover:underline">Lupa kata sandi?</a>
+                            <!-- <a href="#" class="text-xs font-semibold text-accentPurple hover:underline">Lupa kata sandi?</a> -->
                         </div>
                         <div class="relative">
                             <input type="password" id="password" name="password" required placeholder="••••••••"

@@ -65,9 +65,12 @@
                         <!-- Profile Block -->
                         <div class="flex items-center justify-between p-2 mb-6 border-b border-borderLight select-none">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-accentPurple/20">
-                                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100"
-                                        alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                                <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-accentPurple/20 bg-accentPurple/5 flex items-center justify-center text-accentPurple font-bold uppercase text-xs">
+                                    @if(Auth::user()->image)
+                                        <img src="{{ asset(Auth::user()->image) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ substr(Auth::user()->name, 0, 2) }}
+                                    @endif
                                 </div>
                                 <div>
                                     <h3 class="text-sm font-bold text-textDark leading-tight">{{ Auth::user()->name }}
@@ -113,9 +116,12 @@
                 <!-- Profile Block -->
                 <div class="flex items-center justify-between p-2 mb-6 border-b border-borderLight cursor-pointer">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-accentPurple/20">
-                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100"
-                                alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-accentPurple/20 bg-accentPurple/5 flex items-center justify-center text-accentPurple font-bold uppercase text-xs">
+                            @if(Auth::user()->image)
+                                <img src="{{ asset(Auth::user()->image) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                            @else
+                                {{ substr(Auth::user()->name, 0, 2) }}
+                            @endif
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-textDark leading-tight">{{ Auth::user()->name }}</h3>

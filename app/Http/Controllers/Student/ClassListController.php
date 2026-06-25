@@ -31,6 +31,17 @@ class ClassListController extends Controller
             });
         }
 
+        $academicYear = $request->query('academic_year');
+        $semester = $request->query('semester');
+
+        if ($academicYear) {
+            $query->where('academic_year', $academicYear);
+        }
+
+        if ($semester) {
+            $query->where('semester', $semester);
+        }
+
         // Paginate classrooms with a premium list of 6 items per page
         $classrooms = $query->paginate(6)->withQueryString();
 
@@ -39,7 +50,13 @@ class ClassListController extends Controller
             ->pluck('classroom_id')
             ->toArray();
 
-        return view('students.classrooms.list', compact('classrooms', 'enrolledClassroomIds'));
+        $academicYears = ClassRoom::select('academic_year')
+            ->whereNotNull('academic_year')
+            ->distinct()
+            ->orderBy('academic_year', 'desc')
+            ->pluck('academic_year');
+
+        return view('students.classrooms.list', compact('classrooms', 'enrolledClassroomIds', 'academicYears'));
     }
 
     public function enroll(Request $request)

@@ -25,18 +25,49 @@
                 <p class="text-xs text-textGray">Temukan kelas belajar Anda, masukkan kode akses unik dari guru, dan bergabunglah ke sesi belajar.</p>
             </div>
             <div class="flex items-center gap-3">
-                <!-- Search bar -->
-                <form method="GET" action="{{ route('students.classrooms.list') }}" class="relative flex items-center">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-textMuted pointer-events-none">
-                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    </span>
-                    <input type="text" name="search" placeholder="Cari kelas, mapel, atau guru..." value="{{ request('search') }}"
-                        class="bg-white border border-borderLight rounded-xl py-2 pl-9 pr-10 text-xs text-textDark placeholder-textMuted focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm w-56 sm:w-64">
-                    @if(request('search'))
+                <!-- Search and Filter Form -->
+                <form method="GET" action="{{ route('students.classrooms.list') }}" class="flex items-center gap-2">
+                    <div class="relative flex items-center">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-textMuted pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" name="search" placeholder="Cari kelas, mapel..." value="{{ request('search') }}"
+                            onblur="this.form.submit()"
+                            class="bg-white border border-borderLight rounded-xl py-2 pl-9 pr-3 text-xs text-textDark placeholder-textMuted focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm w-44 sm:w-56">
+                    </div>
+
+                    <div class="relative">
+                        <select name="academic_year"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-28 sm:w-32"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Tahun</option>
+                            @foreach($academicYears as $year)
+                                <option value="{{ $year }}" @selected(request('academic_year') == $year)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    <div class="relative">
+                        <select name="semester"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-24 sm:w-28"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Sem.</option>
+                            <option value="ganjil" @selected(request('semester') == 'ganjil')>Ganjil</option>
+                            <option value="genap" @selected(request('semester') == 'genap')>Genap</option>
+                        </select>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    @if(request('search') || request('academic_year') || request('semester'))
                         <a href="{{ route('students.classrooms.list') }}"
-                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-textMuted hover:text-rose-500 transition-colors"
-                            title="Bersihkan pencarian">
-                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                            class="flex items-center text-textMuted hover:text-rose-500 transition-colors ml-1"
+                            title="Bersihkan filter">
+                            <i class="fa-solid fa-circle-xmark text-sm"></i>
                         </a>
                     @endif
                 </form>
@@ -49,9 +80,9 @@
                 <div class="w-16 h-16 rounded-full bg-accentPurple/5 border border-accentPurple/10 flex items-center justify-center text-accentPurple/50 text-2xl mb-4">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </div>
-                @if(request('search'))
+                @if(request('search') || request('academic_year') || request('semester'))
                     <h3 class="text-sm sm:text-base font-bold text-textDark mb-1">Hasil Pencarian Tidak Ditemukan</h3>
-                    <p class="text-xs text-textGray max-w-sm mb-5">Tidak ada kelas, mata pelajaran, atau guru pengampu yang cocok dengan kata kunci "{{ request('search') }}".</p>
+                    <p class="text-xs text-textGray max-w-sm mb-5">Tidak ada kelas yang cocok dengan filter atau kata kunci "{{ request('search') }}".</p>
                     <a href="{{ route('students.classrooms.list') }}"
                         class="bg-accentPurple hover:bg-accentPurpleHover text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all shadow-sm hover:shadow">
                         Bersihkan Pencarian
@@ -69,6 +100,7 @@
                         <tr class="border-b border-borderLight text-[10px] font-bold uppercase tracking-wider text-textMuted select-none">
                             <th class="py-3.5 px-4">Nama Kelas Belajar</th>
                             <th class="py-3.5 px-3">Mata Pelajaran</th>
+                            <th class="py-3.5 px-3">Tahun Ajaran</th>
                             <th class="py-3.5 px-3">Guru Pengampu</th>
                             <th class="py-3.5 px-3 text-center">Siswa Terdaftar</th>
                             <th class="py-3.5 pr-4 text-right">Aksi</th>
@@ -92,6 +124,12 @@
                                     <span class="bg-indigo-50 border border-indigo-100 text-indigo-700 text-[10px] px-2.5 py-1 rounded-full font-bold select-none uppercase">
                                         {{ $classroom->subject->name ?? '-' }}
                                     </span>
+                                </td>
+                                <td class="py-4 px-3">
+                                    <div class="flex flex-col">
+                                        <span class="text-textDark font-bold">{{ $classroom->academic_year }}</span>
+                                        <span class="text-[10px] text-textMuted capitalize">{{ $classroom->semester }}</span>
+                                    </div>
                                 </td>
                                 <td class="py-4 px-3 text-textDark">
                                     <div class="flex items-center gap-2">

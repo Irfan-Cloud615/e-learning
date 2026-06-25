@@ -13,6 +13,8 @@ class ClassRoom extends Model
         'teacher_id',
         'subject_id',
         'name',
+        'academic_year',
+        'semester',
         'enrollment_code'
     ];
 

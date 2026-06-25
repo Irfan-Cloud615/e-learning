@@ -22,18 +22,51 @@
                     Metro.</p>
             </div>
             <div class="flex items-center gap-3">
-                <!-- Search bar -->
-                <form method="GET" action="{{ route('teachers.classroom') }}" class="relative flex items-center">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-textMuted pointer-events-none">
-                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    </span>
-                    <input type="text" name="search" placeholder="Cari kelas..." value="{{ request('search') }}"
-                        class="bg-white border border-borderLight rounded-xl py-2 pl-9 pr-10 text-xs text-textDark placeholder-textMuted focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm w-44 sm:w-56">
-                    @if(request('search'))
+                <!-- Search & Filters -->
+                <form method="GET" action="{{ route('teachers.classroom') }}" class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex items-center">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-textMuted pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" name="search" placeholder="Cari kelas..." value="{{ request('search') }}"
+                            onblur="this.form.submit()"
+                            class="bg-white border border-borderLight rounded-xl py-2 pl-9 pr-3 text-xs text-textDark placeholder-textMuted focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm w-36 sm:w-44">
+                    </div>
+
+                    <div class="relative">
+                        <select name="academic_year"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-28 sm:w-32"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Tahun</option>
+                            @foreach($academicYears as $year)
+                                <option value="{{ $year }}" @selected(request('academic_year') == $year)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                        <span
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    <div class="relative">
+                        <select name="semester"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-24 sm:w-28"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Sem.</option>
+                            <option value="ganjil" @selected(request('semester') == 'ganjil')>Ganjil</option>
+                            <option value="genap" @selected(request('semester') == 'genap')>Genap</option>
+                        </select>
+                        <span
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    @if(request('search') || request('academic_year') || request('semester'))
                         <a href="{{ route('teachers.classroom') }}"
-                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-textMuted hover:text-rose-500 transition-colors"
-                            title="Bersihkan pencarian">
-                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                            class="flex items-center text-textMuted hover:text-rose-500 transition-colors ml-1"
+                            title="Bersihkan filter">
+                            <i class="fa-solid fa-circle-xmark text-sm"></i>
                         </a>
                     @endif
                 </form>
@@ -55,10 +88,10 @@
                     class="w-16 h-16 rounded-full bg-accentPurple/5 border border-accentPurple/10 flex items-center justify-center text-accentPurple/50 text-2xl mb-4">
                     <i class="fa-solid fa-door-open"></i>
                 </div>
-                @if(request('search'))
+                @if(request('search') || request('academic_year') || request('semester'))
                     <h3 class="text-sm sm:text-base font-bold text-textDark mb-1">Hasil Pencarian Tidak Ditemukan</h3>
-                    <p class="text-xs text-textGray max-w-sm mb-5">Tidak ada kelas Anda yang cocok dengan kata kunci
-                        "{{ request('search') }}". Silakan bersihkan pencarian Anda.</p>
+                    <p class="text-xs text-textGray max-w-sm mb-5">Tidak ada kelas Anda yang cocok dengan filter yang dipilih.
+                        Silakan bersihkan pencarian/filter Anda.</p>
                     <a href="{{ route('teachers.classroom') }}"
                         class="bg-accentPurple hover:bg-accentPurpleHover text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all shadow-sm hover:shadow">
                         Bersihkan Pencarian
@@ -87,6 +120,7 @@
                             <th class="py-3.5 px-3 w-16">ID</th>
                             <th class="py-3.5 px-3">Nama Kelas Belajar</th>
                             <th class="py-3.5 px-3">Mata Pelajaran</th>
+                            <th class="py-3.5 px-3">Tahun Ajaran</th>
                             <th class="py-3.5 px-3">Kode Akses Masuk</th>
                             <th class="py-3.5 px-3">Tanggal Dibuat</th>
                             <th class="py-3.5 pr-4 text-right">Aksi</th>
@@ -98,7 +132,7 @@
                                 <td class="py-4 pl-4 select-none">
                                     <input type="checkbox" class="rounded border-borderLight pointer-events-none">
                                 </td>
-                                <td class="py-4 px-3 text-textDark font-bold">#{{ $classroom->id_classroom }}</td>
+                                <td class="py-4 px-3 text-textDark font-bold">{{ $loop->iteration }}</td>
                                 <td class="py-4 px-3">
                                     <div class="flex items-center gap-3">
                                         <div
@@ -115,6 +149,12 @@
                                     </span>
                                 </td>
                                 <td class="py-4 px-3">
+                                    <div class="flex flex-col">
+                                        <span class="text-textDark font-bold">{{ $classroom->academic_year }}</span>
+                                        <span class="text-[10px] text-textMuted capitalize">{{ $classroom->semester }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-3">
                                     <span
                                         class="font-mono bg-amber-50 border border-amber-200 text-amber-700 text-xs px-2.5 py-1 rounded-lg font-bold select-all tracking-wider"
                                         title="Klik ganda untuk menyalin kode">
@@ -129,7 +169,7 @@
                                         class="hover:text-blue-500 transition-colors inline-block" title="Lihat Detail Kelas"><i
                                             class="fa-regular fa-eye text-sm"></i></a>
                                     <button
-                                        onclick="openEditClassroomModal({{ $classroom->id_classroom }}, '{{ addslashes($classroom->name) }}', {{ $classroom->subject_id }}, '{{ $classroom->enrollment_code }}')"
+                                        onclick="openEditClassroomModal({{ $classroom->id_classroom }}, '{{ addslashes($classroom->name) }}', {{ $classroom->subject_id }}, '{{ $classroom->enrollment_code }}', '{{ $classroom->academic_year }}', '{{ $classroom->semester }}')"
                                         class="hover:text-amber-500 transition-colors" title="Edit classroom"><i
                                             class="fa-regular fa-pen-to-square text-sm"></i></button>
                                     <button
@@ -223,6 +263,42 @@
                         @if($errors->has('name') && !session('edit_classroom_id'))
                             <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
                                 <i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $errors->first('name') }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Academic Year -->
+                    <div>
+                        <label for="academic_year" class="block text-xs font-bold text-textGray mb-1.5">Tahun Ajaran</label>
+                        <input type="text" id="academic_year" name="academic_year" required placeholder="Contoh: 2026/2027"
+                            value="{{ old('academic_year') }}"
+                            class="w-full bg-bgMain/30 border @if($errors->has('academic_year') && !session('edit_classroom_id')) border-rose-300 focus:border-rose-500 focus:ring-rose-500/10 @else border-borderLight focus:border-accentPurple focus:ring-accentPurple/10 @endif rounded-xl py-3 px-4 text-sm text-textDark placeholder-textMuted focus:outline-none focus:bg-white focus:ring-2 transition-all shadow-sm">
+                        @if($errors->has('academic_year') && !session('edit_classroom_id'))
+                            <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
+                                <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+                                {{ $errors->first('academic_year') }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Semester Select Dropdown -->
+                    <div>
+                        <label for="semester" class="block text-xs font-bold text-textGray mb-1.5">Semester</label>
+                        <div class="relative">
+                            <select id="semester" name="semester" required
+                                class="w-full appearance-none bg-bgMain/30 border @if($errors->has('semester') && !session('edit_classroom_id')) border-rose-300 focus:border-rose-500 focus:ring-rose-500/10 @else border-borderLight focus:border-accentPurple focus:ring-accentPurple/10 @endif rounded-xl py-3 pl-4 pr-10 text-sm text-textDark focus:outline-none focus:bg-white focus:ring-2 transition-all shadow-sm cursor-pointer">
+                                <option value="" disabled selected>Pilih semester...</option>
+                                <option value="ganjil" @selected(old('semester') == 'ganjil')>Ganjil</option>
+                                <option value="genap" @selected(old('semester') == 'genap')>Genap</option>
+                            </select>
+                            <span
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </div>
+                        @if($errors->has('semester') && !session('edit_classroom_id'))
+                            <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
+                                <i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $errors->first('semester') }}
                             </p>
                         @endif
                     </div>
@@ -330,6 +406,44 @@
                         @if($errors->has('name') && session('edit_classroom_id'))
                             <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
                                 <i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $errors->first('name') }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Academic Year -->
+                    <div>
+                        <label for="edit-academic_year" class="block text-xs font-bold text-textGray mb-1.5">Tahun
+                            Ajaran</label>
+                        <input type="text" id="edit-academic_year" name="academic_year" required
+                            placeholder="Contoh: 2026/2027"
+                            value="{{ session('edit_classroom_id') ? old('academic_year') : '' }}"
+                            class="w-full bg-bgMain/30 border @if($errors->has('academic_year') && session('edit_classroom_id')) border-rose-300 focus:border-rose-500 focus:ring-rose-500/10 @else border-borderLight focus:border-accentPurple focus:ring-accentPurple/10 @endif rounded-xl py-3 px-4 text-sm text-textDark placeholder-textMuted focus:outline-none focus:bg-white focus:ring-2 transition-all shadow-sm">
+                        @if($errors->has('academic_year') && session('edit_classroom_id'))
+                            <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
+                                <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+                                {{ $errors->first('academic_year') }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Semester Select Dropdown -->
+                    <div>
+                        <label for="edit-semester" class="block text-xs font-bold text-textGray mb-1.5">Semester</label>
+                        <div class="relative">
+                            <select id="edit-semester" name="semester" required
+                                class="w-full appearance-none bg-bgMain/30 border @if($errors->has('semester') && session('edit_classroom_id')) border-rose-300 focus:border-rose-500 focus:ring-rose-500/10 @else border-borderLight focus:border-accentPurple focus:ring-accentPurple/10 @endif rounded-xl py-3 pl-4 pr-10 text-sm text-textDark focus:outline-none focus:bg-white focus:ring-2 transition-all shadow-sm cursor-pointer">
+                                <option value="" disabled>Pilih semester...</option>
+                                <option value="ganjil" @selected((session('edit_classroom_id') ? old('semester') : '') == 'ganjil')>Ganjil</option>
+                                <option value="genap" @selected((session('edit_classroom_id') ? old('semester') : '') == 'genap')>Genap</option>
+                            </select>
+                            <span
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </div>
+                        @if($errors->has('semester') && session('edit_classroom_id'))
+                            <p class="text-rose-600 text-[11px] font-semibold mt-1.5 flex items-center gap-1 animate-pulse">
+                                <i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $errors->first('semester') }}
                             </p>
                         @endif
                     </div>
@@ -482,18 +596,22 @@
         }
 
         // Edit Classroom Modal Controls
-        function openEditClassroomModal(id, name, subjectId, enrollmentCode) {
+        function openEditClassroomModal(id, name, subjectId, enrollmentCode, academicYear, semester) {
             const modal = document.getElementById('edit-classroom-modal');
             const dialog = modal.querySelector('.transform');
             const form = document.getElementById('edit-classroom-form');
             const inputName = document.getElementById('edit-name');
             const selectSubject = document.getElementById('edit-subject_id');
             const inputCode = document.getElementById('edit-enrollment_code');
+            const inputAcademicYear = document.getElementById('edit-academic_year');
+            const selectSemester = document.getElementById('edit-semester');
 
             form.action = `/teachers/classroom/${id}`;
             inputName.value = name;
             selectSubject.value = subjectId;
             inputCode.value = enrollmentCode;
+            inputAcademicYear.value = academicYear;
+            selectSemester.value = semester;
 
             modal.classList.remove('opacity-0', 'pointer-events-none');
             dialog.classList.remove('scale-95');
@@ -544,7 +662,7 @@
         // Auto open Edit modal if error belongs to Edit form
         @if ($errors->any() && session('edit_classroom_id'))
             document.addEventListener("DOMContentLoaded", function () {
-                openEditClassroomModal({{ session('edit_classroom_id') }}, "{{ session('edit_classroom_name') }}", "{{ old('subject_id') }}", "{{ old('enrollment_code') }}");
+                openEditClassroomModal({{ session('edit_classroom_id') }}, "{{ session('edit_classroom_name') }}", "{{ old('subject_id') }}", "{{ old('enrollment_code') }}", "{{ old('academic_year') }}", "{{ old('semester') }}");
             });
         @endif
     </script>

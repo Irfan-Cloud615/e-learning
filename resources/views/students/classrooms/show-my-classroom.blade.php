@@ -32,9 +32,16 @@
                         {{ $classroom->subject->name ?? 'Mata Pelajaran' }}
                     </span>
                     <h1 class="text-lg sm:text-xl font-bold text-textDark mt-1 leading-tight">{{ $classroom->name }}</h1>
-                    <p class="text-xs text-textGray mt-0.5 flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-tie text-accentPurple/50"></i>
-                        <span>Guru: <strong>{{ $classroom->teacher->name ?? 'Guru Terhapus' }}</strong></span>
+                    <p class="text-xs text-textGray mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tie text-accentPurple/50"></i>
+                            <span>Guru: <strong>{{ $classroom->teacher->name ?? 'Guru Terhapus' }}</strong></span>
+                        </span>
+                        <span class="text-borderLight hidden sm:inline">|</span>
+                        <span class="flex items-center gap-1.5 font-medium">
+                            <i class="fa-regular fa-calendar-days text-accentPurple/50"></i>
+                            <span>T.A {{ $classroom->academic_year }} &bull; Smt. {{ ucfirst($classroom->semester) }}</span>
+                        </span>
                     </p>
                 </div>
             </div>

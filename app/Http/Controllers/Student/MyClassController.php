@@ -16,17 +16,37 @@ use Carbon\Carbon;
 
 class MyClassController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $studentId = auth()->user()->id_user;
 
         // Retrieve classrooms that the student has enrolled in
-        $enrollments = Enrollment::where('student_id', $studentId)
-            ->with(['classroom.subject', 'classroom.teacher'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = Enrollment::where('student_id', $studentId)
+            ->with(['classroom.subject', 'classroom.teacher']);
 
-        return view('students.classrooms.my-classroom', compact('enrollments'));
+        $academicYear = $request->query('academic_year');
+        $semester = $request->query('semester');
+
+        if ($academicYear || $semester) {
+            $query->whereHas('classroom', function($q) use ($academicYear, $semester) {
+                if ($academicYear) {
+                    $q->where('academic_year', $academicYear);
+                }
+                if ($semester) {
+                    $q->where('semester', $semester);
+                }
+            });
+        }
+
+        $enrollments = $query->orderBy('created_at', 'desc')->get();
+
+        $academicYears = ClassRoom::select('academic_year')
+            ->whereNotNull('academic_year')
+            ->distinct()
+            ->orderBy('academic_year', 'desc')
+            ->pluck('academic_year');
+
+        return view('students.classrooms.my-classroom', compact('enrollments', 'academicYears'));
     }
 
     public function show($id_classroom)

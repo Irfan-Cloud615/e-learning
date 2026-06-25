@@ -15,6 +15,8 @@ return new class extends Migration {
             $table->foreignId('teacher_id')->constrained('users', 'id_user')->onDelete('cascade'); // Guru pengampu
             $table->foreignId('subject_id')->constrained('subjects', 'id_subject')->onDelete('cascade'); // Mata pelajaran terkait
             $table->string('name'); // Contoh: 'XI IPA - Sejarah Peminatan', 'X IPS - PPKN'
+            $table->string('academic_year', 9); // Menampung '2026/2027'
+            $table->enum('semester', ['ganjil', 'genap'])->default('ganjil');
             $table->string('enrollment_code')->unique(); // Kode unik bergabung, contoh: 'SEJ11IPA'
             $table->timestamps();
 

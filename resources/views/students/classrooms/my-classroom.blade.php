@@ -19,9 +19,49 @@
         @endif
 
         <!-- Header -->
-        <div class="mb-8">
-            <h2 class="text-base sm:text-lg font-bold tracking-tight text-textDark">Kelas Belajar Saya</h2>
-            <p class="text-xs text-textGray">Masuk ke ruang belajar Anda untuk mengunduh materi, mengumpulkan tugas, dan berdiskusi secara interaktif.</p>
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold tracking-tight text-textDark">Kelas Belajar Saya</h2>
+                <p class="text-xs text-textGray">Masuk ke ruang belajar Anda untuk mengunduh materi, mengumpulkan tugas, dan berdiskusi secara interaktif.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <form method="GET" action="{{ route('students.my-classroom') }}" class="flex items-center gap-2">
+                    <div class="relative">
+                        <select name="academic_year"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-28 sm:w-32"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Tahun</option>
+                            @foreach($academicYears as $year)
+                                <option value="{{ $year }}" @selected(request('academic_year') == $year)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    <div class="relative">
+                        <select name="semester"
+                            class="appearance-none bg-white border border-borderLight rounded-xl py-2 pl-3 pr-8 text-xs text-textDark focus:outline-none focus:border-accentPurple/50 transition-all shadow-sm cursor-pointer w-24 sm:w-28"
+                            onchange="this.form.submit()">
+                            <option value="">Semua Sem.</option>
+                            <option value="ganjil" @selected(request('semester') == 'ganjil')>Ganjil</option>
+                            <option value="genap" @selected(request('semester') == 'genap')>Genap</option>
+                        </select>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    @if(request('academic_year') || request('semester'))
+                        <a href="{{ route('students.my-classroom') }}"
+                            class="flex items-center text-textMuted hover:text-rose-500 transition-colors ml-1"
+                            title="Bersihkan filter">
+                            <i class="fa-solid fa-circle-xmark text-sm"></i>
+                        </a>
+                    @endif
+                </form>
+            </div>
         </div>
 
         <!-- Grid layout -->
@@ -30,13 +70,22 @@
                 <div class="w-16 h-16 rounded-full bg-accentPurple/5 border border-accentPurple/10 flex items-center justify-center text-accentPurple/50 text-2xl mb-4">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-textDark mb-1">Belum Terdaftar di Kelas Mana Pun</h3>
-                <p class="text-xs text-textGray max-w-sm mb-5">Anda belum bergabung ke dalam kelas belajar apa pun saat ini. Silakan kunjungi menu "Enroll Classroom" untuk mendaftarkan kode akses Anda.</p>
-                <a href="{{ route('students.classrooms.list') }}"
-                    class="bg-accentPurple hover:bg-accentPurpleHover text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all shadow-sm hover:shadow flex items-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
-                    Cari Kelas untuk Bergabung
-                </a>
+                @if(request('academic_year') || request('semester'))
+                    <h3 class="text-sm sm:text-base font-bold text-textDark mb-1">Hasil Filter Tidak Ditemukan</h3>
+                    <p class="text-xs text-textGray max-w-sm mb-5">Tidak ada kelas Anda yang cocok dengan filter tahun ajaran atau semester yang dipilih.</p>
+                    <a href="{{ route('students.my-classroom') }}"
+                        class="bg-accentPurple hover:bg-accentPurpleHover text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all shadow-sm hover:shadow flex items-center gap-2">
+                        Bersihkan Filter
+                    </a>
+                @else
+                    <h3 class="text-sm sm:text-base font-bold text-textDark mb-1">Belum Terdaftar di Kelas Mana Pun</h3>
+                    <p class="text-xs text-textGray max-w-sm mb-5">Anda belum bergabung ke dalam kelas belajar apa pun saat ini. Silakan kunjungi menu "Enroll Classroom" untuk mendaftarkan kode akses Anda.</p>
+                    <a href="{{ route('students.classrooms.list') }}"
+                        class="bg-accentPurple hover:bg-accentPurpleHover text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all shadow-sm hover:shadow flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
+                        Cari Kelas untuk Bergabung
+                    </a>
+                @endif
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -61,9 +110,13 @@
                                 </div>
 
                                 <!-- Class Details -->
-                                <h3 class="text-base font-extrabold text-textDark group-hover:text-accentPurple transition-colors mb-2 line-clamp-1">
+                                <h3 class="text-base font-extrabold text-textDark group-hover:text-accentPurple transition-colors mb-1 line-clamp-1">
                                     {{ $classroom->name }}
                                 </h3>
+                                <p class="text-[10px] text-textMuted font-bold mb-3 flex items-center gap-1.5">
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    T.A {{ $classroom->academic_year }} &bull; Smt. {{ ucfirst($classroom->semester) }}
+                                </p>
 
                                 <div class="flex items-center gap-2.5 text-xs text-textGray mb-5">
                                     <div class="w-7 h-7 rounded-full bg-accentPurple/5 border border-accentPurple/10 flex items-center justify-center text-accentPurple shrink-0">

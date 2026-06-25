@@ -19,6 +19,8 @@ class ClassroomController extends Controller
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $academicYear = $request->query('academic_year');
+        $semester = $request->query('semester');
         $teacherId = auth()->user()->id_user;
 
         // Query classrooms belonging only to the logged-in teacher
@@ -34,10 +36,24 @@ class ClassroomController extends Controller
             });
         }
 
+        if ($academicYear) {
+            $query->where('academic_year', $academicYear);
+        }
+
+        if ($semester) {
+            $query->where('semester', $semester);
+        }
+
         $classrooms = $query->orderBy('id_classroom', 'desc')->paginate(10);
         $subjects = Subject::orderBy('name', 'asc')->get();
+        
+        $academicYears = ClassRoom::where('teacher_id', $teacherId)
+            ->select('academic_year')
+            ->distinct()
+            ->orderBy('academic_year', 'desc')
+            ->pluck('academic_year');
 
-        return view('teachers.classroom.index', compact('classrooms', 'subjects'));
+        return view('teachers.classroom.index', compact('classrooms', 'subjects', 'academicYears'));
     }
 
     public function store(Request $request)
@@ -46,18 +62,25 @@ class ClassroomController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'subject_id' => ['required', 'exists:subjects,id_subject'],
             'enrollment_code' => ['required', 'string', 'max:50', 'unique:classrooms,enrollment_code'],
+            'academic_year' => ['required', 'string', 'max:9'],
+            'semester' => ['required', 'in:ganjil,genap'],
         ], [
             'name.required' => 'Nama kelas wajib diisi.',
             'subject_id.required' => 'Mata pelajaran harus dipilih.',
             'subject_id.exists' => 'Mata pelajaran tidak valid.',
             'enrollment_code.required' => 'Kode akses masuk kelas wajib diisi.',
             'enrollment_code.unique' => 'Kode akses masuk ini sudah digunakan kelas lain.',
+            'academic_year.required' => 'Tahun ajaran wajib diisi.',
+            'semester.required' => 'Semester wajib dipilih.',
+            'semester.in' => 'Semester tidak valid.',
         ]);
 
         ClassRoom::create([
             'teacher_id' => auth()->user()->id_user,
             'subject_id' => $request->subject_id,
             'name' => $request->name,
+            'academic_year' => $request->academic_year,
+            'semester' => $request->semester,
             'enrollment_code' => strtoupper($request->enrollment_code),
         ]);
 
@@ -126,12 +149,17 @@ class ClassroomController extends Controller
                 'name' => ['required', 'string', 'max:255'],
                 'subject_id' => ['required', 'exists:subjects,id_subject'],
                 'enrollment_code' => ['required', 'string', 'max:50', 'unique:classrooms,enrollment_code,' . $id . ',id_classroom'],
+                'academic_year' => ['required', 'string', 'max:9'],
+                'semester' => ['required', 'in:ganjil,genap'],
             ], [
                 'name.required' => 'Nama kelas wajib diisi.',
                 'subject_id.required' => 'Mata pelajaran harus dipilih.',
                 'subject_id.exists' => 'Mata pelajaran tidak valid.',
                 'enrollment_code.required' => 'Kode akses masuk kelas wajib diisi.',
                 'enrollment_code.unique' => 'Kode akses masuk ini sudah digunakan kelas lain.',
+                'academic_year.required' => 'Tahun ajaran wajib diisi.',
+                'semester.required' => 'Semester wajib dipilih.',
+                'semester.in' => 'Semester tidak valid.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             session()->flash('edit_classroom_id', $id);
@@ -144,6 +172,8 @@ class ClassroomController extends Controller
         $classroom->update([
             'subject_id' => $request->subject_id,
             'name' => $request->name,
+            'academic_year' => $request->academic_year,
+            'semester' => $request->semester,
             'enrollment_code' => strtoupper($request->enrollment_code),
         ]);
 
